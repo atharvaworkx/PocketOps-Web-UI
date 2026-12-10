@@ -1324,3 +1324,110 @@ img      { display: block; max-width: 100%; }
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+
+/* ============================================================
+   LIGHT THEME
+   ============================================================ */
+html[data-theme="light"] {
+  --bg-canvas:     #f0ede8;
+  --bg-panel:      #faf8f5;
+  --bg-surface:    #f4f1ec;
+  --bg-elevated:   #ece8e1;
+  --bg-hover:      #e6e1d8;
+  --bg-active:     #ddd7cc;
+
+  --border-subtle: #dbd5cc;
+  --border-mid:    #ccc5ba;
+  --border-strong: #b8b0a4;
+
+  --accent:        #b8860b;
+  --accent-bright: #c8960c;
+  --accent-dim:    #9a7008;
+  --accent-soft:   rgba(184,134,11,0.12);
+  --accent-glow:   rgba(184,134,11,0.18);
+
+  --text-primary:   #1c1917;
+  --text-secondary: #44403c;
+  --text-muted:     #78716c;
+
+  --status-2xx:   #15803d;
+  --status-3xx:   #1d4ed8;
+  --status-4xx:   #b45309;
+  --status-5xx:   #b91c1c;
+
+  --danger-color:  #b91c1c;
+  --danger-bg:     rgba(185,28,28,0.07);
+  --danger-border: rgba(185,28,28,0.20);
+
+  --get-color:    #15803d;
+  --get-bg:       rgba(21,128,61,0.08);
+  --post-color:   #b45309;
+  --post-bg:      rgba(180,83,9,0.09);
+  --put-color:    #1d4ed8;
+  --put-bg:       rgba(29,78,216,0.08);
+  --patch-color:  #6d28d9;
+  --patch-bg:     rgba(109,40,217,0.08);
+  --delete-color: #b91c1c;
+  --delete-bg:    rgba(185,28,28,0.07);
+}
+
+/* scrollbar light */
+html[data-theme="light"] ::-webkit-scrollbar-track { background: #e8e3da; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #ccc5ba; }
+
+/* sidebar light */
+html[data-theme="light"] .sidebar { background: #f4f1ec; }
+
+/* topbar amber line stays, background inherits */
+html[data-theme="light"] .topbar { background: var(--bg-panel); }
+
+/* response body light */
+html[data-theme="light"] .response-body-pre { color: #2c2520; background: var(--bg-canvas); }
+
+/* json editor light */
+html[data-theme="light"] .json-editor { background: var(--bg-surface); color: var(--text-primary); }
+
+/* kv input light */
+html[data-theme="light"] .kv-input { color: var(--text-primary); }
+
+/* auth page light */
+html[data-theme="light"] .auth-page { background-color: var(--bg-canvas); }
+
+
+/* ============================================================
+   SETTINGS ROW + THEME TOGGLE
+   ============================================================ */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-mid);
+  border-radius: 20px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.theme-toggle-btn span:first-child {
+  font-size: 15px;
+  line-height: 1;
+}

@@ -6,6 +6,7 @@ import {
   openCollectionModal,
 } from "./collections.js";
 import { loadDashboard } from "./dashboard.js";
+import { initDashboardAnalytics } from "./dashboardAnalytics.js";
 import {
   getActiveEnvironmentId,
   initEnvironmentControls,
@@ -39,7 +40,8 @@ function switchView(viewName) {
     pane.classList.toggle("active", pane.id === `view-${viewName}`);
   });
 
-  if (viewName === "dashboard") refreshDashboard();
+  if (viewName === "home")      refreshDashboard();
+  if (viewName === "dashboard") initDashboardAnalytics(activeWorkspaceId);
   if (viewName === "workspaces") renderWorkspacesTable();
   if (viewName === "environments") loadEnvironments(activeWorkspaceId);
   if (viewName === "history") loadHistory(activeWorkspaceId, historyHandlers);
@@ -77,6 +79,30 @@ const dashboardHandlers = {
 
 async function refreshDashboard() {
   await loadDashboard(activeWorkspaceId, dashboardHandlers);
+}
+
+// ── Theme ──────────────────────────────────────────────────────────────────
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const icon  = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+  if (icon)  icon.textContent  = theme === "light" ? "☀️" : "🌙";
+  if (label) label.textContent = theme === "light" ? "Light Mode" : "Dark Mode";
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("pocketops_theme") || "dark";
+  applyTheme(saved);
+  document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    const next    = current === "dark" ? "light" : "dark";
+    localStorage.setItem("pocketops_theme", next);
+    applyTheme(next);
+    // Redraw analytics charts if dashboard is currently visible
+    if (document.getElementById("view-dashboard")?.classList.contains("active")) {
+      initDashboardAnalytics(activeWorkspaceId);
+    }
+  });
 }
 
 async function refreshWorkspaceData() {
@@ -211,7 +237,7 @@ function bindGlobalEvents() {
   document.querySelectorAll("#sidebar-nav .nav-item").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
-  document.getElementById("brand-home-btn").addEventListener("click", () => switchView("dashboard"));
+  document.getElementById("brand-home-btn").addEventListener("click", () => switchView("home"));
 
   // Notification drawer
   document.getElementById("notif-bell-btn").addEventListener("click", () => {
@@ -366,6 +392,7 @@ function bindGlobalEvents() {
 }
 
 async function initApp() {
+  initTheme();
   bindGlobalEvents();
   initCollectionModal(getWorkspaceId);
   initRequestWorkbench(() => ({
