@@ -166,21 +166,14 @@ img      { display: block; max-width: 100%; }
   margin-bottom: 24px;
 }
 
-/* PO brand mark — amber gradient square, black text */
+/* brand mark — logo image */
 .brand-mark {
   width: 32px;
   height: 32px;
   border-radius: var(--r-sm);
-  background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 50%, var(--accent-dim) 100%);
-  color: #000;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: -0.5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   flex-shrink: 0;
-  font-family: var(--font-sans);
+  object-fit: contain;
 }
 
 .brand-name {
@@ -473,7 +466,6 @@ img      { display: block; max-width: 100%; }
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  font-size: 11px;
 }
 
 .topbar-brand .brand-name {
