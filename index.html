@@ -488,69 +488,108 @@
       <!-- ── HOME ── -->
       <section class="view-pane active" id="view-home">
         <div class="view-pane-scroll">
-          <div class="page-container home-container">
+          <div class="home-container">
 
-            <!-- Welcome hero -->
+            <!-- Hero bar -->
             <div class="home-hero">
-              <div class="home-hero-text">
+              <div>
                 <h1 class="home-title" id="dashboard-welcome">Welcome back</h1>
                 <p class="home-subtitle" id="dashboard-workspace-label">Workspace overview</p>
               </div>
               <div class="home-hero-actions">
-                <button class="btn btn-primary" id="qa-new-request">↗ Fire Request</button>
+                <button class="btn btn-primary" id="qa-new-request">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h7M7.5 5l3 3-3 3"/></svg>
+                  Fire Request
+                </button>
                 <button class="btn btn-secondary" id="qa-new-collection">+ Collection</button>
                 <button class="btn btn-secondary" id="qa-new-environment">+ Environment</button>
-                <button class="btn btn-secondary" id="qa-report-bug">⚠ Report Bug</button>
+                <button class="btn btn-secondary" id="qa-report-bug">⚠ Bug</button>
               </div>
             </div>
 
-            <!-- Stats row -->
-            <div class="dashboard-stats home-stats">
-              <div class="stat-card">
-                <div class="stat-label">Collections</div>
-                <div class="stat-value" id="stat-collections">0</div>
+            <!-- Stats row — 4 cards -->
+            <div class="home-stats-row">
+              <div class="home-stat-card">
+                <div class="home-stat-icon">
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5h13M1.5 5V3.5a1 1 0 011-1h11a1 1 0 011 1V5M3.5 5v7.5a1 1 0 001 1h7a1 1 0 001-1V5"/></svg>
+                </div>
+                <div class="home-stat-body">
+                  <div class="home-stat-value" id="stat-collections">0</div>
+                  <div class="home-stat-label">Collections</div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Saved Requests</div>
-                <div class="stat-value" id="stat-requests">0</div>
+              <div class="home-stat-card">
+                <div class="home-stat-icon">
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8h7M7 5l3 3-3 3"/><circle cx="13" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="home-stat-body">
+                  <div class="home-stat-value" id="stat-requests">0</div>
+                  <div class="home-stat-label">Saved Requests</div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Executed</div>
-                <div class="stat-value" id="stat-history">0</div>
+              <div class="home-stat-card">
+                <div class="home-stat-icon">
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5l2 1.5"/></svg>
+                </div>
+                <div class="home-stat-body">
+                  <div class="home-stat-value" id="stat-history">0</div>
+                  <div class="home-stat-label">Total Executed</div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Open Bugs</div>
-                <div class="stat-value" id="stat-bugs">0</div>
+              <div class="home-stat-card home-stat-card--bugs">
+                <div class="home-stat-icon">
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="9.5" r="3.5"/><path d="M8 6V4M5 7.5l-2-1.5M11 7.5l2-1.5"/></svg>
+                </div>
+                <div class="home-stat-body">
+                  <div class="home-stat-value" id="stat-bugs">0</div>
+                  <div class="home-stat-label">Open Bugs</div>
+                </div>
               </div>
             </div>
 
-            <!-- Two-column panels -->
+            <!-- Two-column content area -->
             <div class="home-grid">
-              <div>
-                <div class="dash-section-label">Recent Activity</div>
-                <div class="panel">
-                  <div id="dashboard-recent-activity">
-                    <div class="empty-state">No requests executed yet.</div>
+
+              <!-- Left: recent activity -->
+              <div class="home-card">
+                <div class="home-card-header">
+                  <span class="home-card-title">Recent Activity</span>
+                  <span class="home-card-hint">Last fired requests</span>
+                </div>
+                <div class="home-card-body" id="dashboard-recent-activity">
+                  <div class="home-empty">
+                    <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".25"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5l2 1.5"/></svg>
+                    <span>No requests fired yet</span>
                   </div>
                 </div>
               </div>
-              <div>
-                <div class="dash-section-label">Saved Requests</div>
-                <div class="panel">
-                  <div id="dashboard-recent-requests">
-                    <div class="empty-state">No saved requests yet.</div>
+
+              <!-- Right: saved requests -->
+              <div class="home-card">
+                <div class="home-card-header">
+                  <span class="home-card-title">Saved Requests</span>
+                  <span class="home-card-hint">From your collections</span>
+                </div>
+                <div class="home-card-body" id="dashboard-recent-requests">
+                  <div class="home-empty">
+                    <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".25"><path d="M2.5 8h7M7 5l3 3-3 3"/><circle cx="13" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>
+                    <span>No saved requests yet</span>
                   </div>
                 </div>
+              </div>
 
-                <div class="dash-section-label" style="margin-top:22px;">Bug Reports</div>
-                <div class="panel">
-                  <div class="panel-header">
-                    <span>Recent Tickets</span>
-                    <button class="btn btn-ghost btn-sm" id="dash-view-all-bugs">View All →</button>
-                  </div>
-                  <div id="dashboard-recent-bugs">
-                    <div class="empty-state">No bug reports yet.</div>
-                  </div>
+            </div>
+
+            <!-- Bug tickets — full width, compact -->
+            <div class="home-card home-card--bugs">
+              <div class="home-card-header">
+                <span class="home-card-title">Bug Reports</span>
+                <button class="btn btn-ghost btn-sm" id="dash-view-all-bugs">View all →</button>
+              </div>
+              <div class="home-card-body" id="dashboard-recent-bugs">
+                <div class="home-empty">
+                  <svg width="32" height="32" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".25"><circle cx="8" cy="9.5" r="3.5"/><path d="M8 6V4M5 7.5l-2-1.5M11 7.5l2-1.5M5 11.5l-2 1M11 11.5l2 1"/></svg>
+                  <span>No bug reports yet</span>
                 </div>
               </div>
             </div>
@@ -572,7 +611,7 @@
             </div>
 
             <!-- Stat cards -->
-            <div class="dashboard-stats" style="margin-bottom:28px;">
+            <div class="dashboard-stats">
               <div class="stat-card">
                 <div class="stat-label">Collections</div>
                 <div class="stat-value" id="db-stat-collections">—</div>
@@ -593,7 +632,7 @@
 
             <!-- Bar chart — full width -->
             <div class="dash-section-label">Request Activity — Last 7 Days</div>
-            <div class="panel db-chart-panel" style="margin-bottom:28px;">
+            <div class="db-chart-panel" style="margin-bottom:28px;">
               <div class="db-chart-wrap">
                 <canvas id="activity-chart" class="db-canvas"></canvas>
               </div>
@@ -626,7 +665,7 @@
               <!-- Health panel -->
               <div>
                 <div class="dash-section-label">API Health</div>
-                <div class="panel db-health-panel">
+                <div class="db-health-panel">
                   <div class="db-health-top">
                     <div class="db-health-pct" id="db-health-pct">—</div>
                     <div class="db-health-label">success rate</div>
@@ -645,7 +684,7 @@
               <!-- Donut chart panel -->
               <div>
                 <div class="dash-section-label">Method Breakdown</div>
-                <div class="panel db-donut-panel">
+                <div class="db-donut-panel">
                   <div class="db-donut-wrap">
                     <canvas id="method-chart" class="db-donut-canvas"></canvas>
                   </div>
@@ -660,7 +699,7 @@
 
               <div>
                 <div class="dash-section-label">Recent Requests</div>
-                <div class="panel">
+                <div class="db-panel-card">
                   <div id="db-recent-list">
                     <div class="empty-state">No requests yet.</div>
                   </div>
@@ -669,7 +708,7 @@
 
               <div>
                 <div class="dash-section-label">Bug Summary</div>
-                <div class="panel db-bugs-panel">
+                <div class="db-bugs-panel">
                   <div class="db-bug-row">
                     <span class="db-bug-label">Open</span>
                     <span class="db-bug-count pill pill-open" id="db-bugs-open">—</span>

@@ -40,6 +40,14 @@ function buildDayBuckets(activity) {
 // ─── animated bar chart ───────────────────────────────────────────────────
 function drawBarChart(canvas, buckets) {
   if (!canvas) return;
+
+  // ── empty state: all zeros → show a friendly placeholder illustration ──
+  const hasData = buckets.some((b) => b.total > 0);
+  if (!hasData) {
+    _drawEmptyChart(canvas, buckets);
+    return;
+  }
+
   const ctx    = canvas.getContext("2d");
   const dpr    = window.devicePixelRatio || 1;
   const W      = canvas.offsetWidth  || 600;
@@ -210,8 +218,27 @@ function drawDonutChart(canvas, counts) {
   const methods = ["GET", "POST", "PUT", "DELETE", "PATCH"];
   const total   = methods.reduce((s, m) => s + (counts[m] || 0), 0);
   if (total === 0) {
-    ctx.fillStyle = textMuted;
-    ctx.font      = "12px Inter, sans-serif";
+    // ghost donut rings
+    const ringColors = ["#c8960c22", "#4ade8018", "#60a5fa18", "#f8717118", "#c084fc18"];
+    const sweeps     = [0.35, 0.22, 0.18, 0.15, 0.10];
+    let angle = -Math.PI / 2;
+    sweeps.forEach((s, i) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, angle, angle + s * Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = ringColors[i];
+      ctx.fill();
+      angle += s * Math.PI * 2;
+    });
+    // inner hole
+    ctx.beginPath();
+    ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar("--bg-panel") || "#0d0d0d";
+    ctx.fill();
+    // text
+    ctx.fillStyle = cssVar("--text-muted") || "#7a736c";
+    ctx.font = `bold ${Math.floor(SIZE * 0.08)}px Inter, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("No data", cx, cy);
@@ -274,6 +301,91 @@ function drawDonutChart(canvas, counts) {
     if (progress < 1) requestAnimationFrame(animate);
   }
   requestAnimationFrame(animate);
+}
+
+// ─── empty chart illustration ─────────────────────────────────────────────
+function _drawEmptyChart(canvas, buckets) {
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const W   = canvas.offsetWidth  || 600;
+  const H   = canvas.offsetHeight || 240;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const PAD       = { top: 24, right: 20, bottom: 44, left: 44 };
+  const cW        = W - PAD.left - PAD.right;
+  const cH        = H - PAD.top  - PAD.bottom;
+  const textMuted = cssVar("--text-muted")    || "#7a736c";
+  const border    = cssVar("--border-subtle") || "#1a1a1a";
+  const accent    = cssVar("--accent")        || "#c8960c";
+  const bgPanel   = cssVar("--bg-panel")      || "#0d0d0d";
+  const gap       = cW / buckets.length;
+  const barW      = Math.floor(gap * 0.5);
+
+  ctx.clearRect(0, 0, W, H);
+
+  // subtle horizontal grid
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD.top + cH - (i / 4) * cH;
+    ctx.beginPath();
+    ctx.moveTo(PAD.left, y);
+    ctx.lineTo(PAD.left + cW, y);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = textMuted;
+    ctx.font = "10px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(i, PAD.left - 6, y + 3.5);
+  }
+
+  // ghost placeholder bars with a gentle shimmer fill
+  buckets.forEach((b, idx) => {
+    const cx   = PAD.left + gap * idx + gap / 2;
+    const x    = cx - barW / 2;
+    // give each ghost bar a different height so it looks like a preview
+    const heights = [0.35, 0.55, 0.45, 0.70, 0.30, 0.60, 0.40];
+    const frac = heights[idx % heights.length];
+    const barH = cH * frac;
+    const y    = PAD.top + cH - barH;
+
+    // gradient fill for ghost bar
+    const grad = ctx.createLinearGradient(x, y, x, PAD.top + cH);
+    grad.addColorStop(0, `${accent}22`);
+    grad.addColorStop(1, `${accent}06`);
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = 1;
+
+    // rounded top
+    ctx.beginPath();
+    const r = 3;
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + barW - r, y);
+    ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+    ctx.lineTo(x + barW, PAD.top + cH);
+    ctx.lineTo(x, PAD.top + cH);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+
+    // day label
+    ctx.fillStyle = textMuted;
+    ctx.font = "10px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(b.label, cx, PAD.top + cH + 16);
+  });
+
+  // centred "no data" message
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = textMuted;
+  ctx.font = "bold 13px Inter, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("No request activity yet", W / 2, H / 2 - 8);
+  ctx.font = "11px Inter, sans-serif";
+  ctx.fillText("Fire some requests to see your activity chart", W / 2, H / 2 + 12);
 }
 
 // ─── main export ──────────────────────────────────────────────────────────
