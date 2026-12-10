@@ -1,0 +1,622 @@
+/* ============================================================
+   PocketOps — request.css
+   API Request Workbench
+   ============================================================ */
+
+
+/* ============================================================
+   WORKBENCH SHELL — full-height flex column
+   ============================================================ */
+.workbench {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-canvas);
+}
+
+
+/* ============================================================
+   REQUEST TITLE BAR — slim top bar
+   ============================================================ */
+.request-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 40px;
+}
+
+.request-name-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* editable request name — transparent by default, bordered on focus */
+.request-name-input {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 160px;
+  max-width: 300px;
+  letter-spacing: -0.1px;
+  transition: background 0.13s, border-color 0.13s;
+  outline: none;
+}
+
+.request-name-input::placeholder { color: var(--text-muted); font-weight: 500; }
+
+.request-name-input:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-mid);
+}
+.request-name-input:focus {
+  background: var(--bg-surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* small monospace collection tag */
+.request-collection-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.request-titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   REQUEST URL BAR — the main action row (52px tall)
+   ============================================================ */
+.request-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  height: 52px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* HTTP method dropdown — colored by JS via data attribute */
+.method-select {
+  flex-shrink: 0;
+  width: 100px;
+  height: 34px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.13s;
+}
+
+.method-select:focus { border-color: var(--accent); }
+
+/* JS adds these classes to .method-select to tint it */
+.method-select.GET    { color: var(--get-color);    border-color: rgba(74,  222, 128, 0.25); }
+.method-select.POST   { color: var(--post-color);   border-color: rgba(200, 150,  12, 0.30); }
+.method-select.PUT    { color: var(--put-color);     border-color: rgba(96,  165, 250, 0.25); }
+.method-select.PATCH  { color: var(--patch-color);  border-color: rgba(192, 132, 252, 0.25); }
+.method-select.DELETE { color: var(--delete-color); border-color: rgba(248, 113, 113, 0.25); }
+
+/* monospace URL input — stretches the full remaining width */
+.url-input {
+  flex: 1;
+  height: 34px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.13s, box-shadow 0.13s;
+}
+
+.url-input::placeholder { color: var(--text-muted); }
+
+.url-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+
+/* ============================================================
+   WORKBENCH BODY — horizontal CSS grid split
+   config | divider | response
+   ============================================================ */
+.workbench-body {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 1px amber line between panes */
+.split-divider {
+  background: var(--accent);
+  opacity: 0.25;
+  cursor: col-resize;
+  transition: opacity 0.15s;
+  position: relative;
+}
+.split-divider:hover { opacity: 0.7; }
+
+/* visual drag handle hint */
+.split-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 32px;
+  border-left: 1px dotted var(--accent);
+  border-right: 1px dotted var(--accent);
+  opacity: 0.5;
+}
+
+/* both panes scroll independently */
+.config-pane,
+.response-pane {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-pane  { background: var(--bg-canvas); }
+.response-pane { background: var(--bg-panel); }
+
+
+/* ============================================================
+   TABS BAR
+   ============================================================ */
+.tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: 36px;
+  flex-shrink: 0;
+}
+
+.tabs-list {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  gap: 0;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  transition: color 0.12s, border-bottom-color 0.12s;
+  white-space: nowrap;
+  cursor: pointer;
+  letter-spacing: 0.1px;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+
+.tab-btn.active {
+  color: var(--accent-bright);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.tab-count {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 4px;
+  border-radius: var(--r-xs);
+}
+
+/* tab content areas */
+.tab-body {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.tab-body.active {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+
+/* ============================================================
+   KV EDITOR (params / headers)
+   ============================================================ */
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+.kv-table th {
+  text-align: left;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+}
+
+.kv-table td {
+  padding: 2px 3px;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.6);
+  vertical-align: middle;
+}
+
+.kv-table tr:last-child td { border-bottom: none; }
+
+/* monospace transparent inputs that sit inside table cells */
+.kv-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.kv-input::placeholder { color: var(--text-muted); }
+
+.kv-input:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.kv-input:focus {
+  background: var(--bg-surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* checkbox — amber accent */
+.kv-check {
+  accent-color: var(--accent);
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+}
+
+/* add-row button row */
+.kv-add-row {
+  padding: 6px 8px;
+}
+
+
+/* ============================================================
+   BODY EDITOR — raw / JSON / form
+   ============================================================ */
+.body-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+/* segmented radio-pill control */
+.radio-pills {
+  display: flex;
+  align-items: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.radio-pill {
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+  font-family: var(--font-mono);
+  letter-spacing: 0.2px;
+}
+
+.radio-pill:hover { color: var(--text-primary); }
+
+/* active segment — amber fill */
+.radio-pill.active {
+  background: var(--accent);
+  color: #000;
+  font-weight: 700;
+}
+
+/* monospace textarea for JSON / raw body */
+.json-editor {
+  flex: 1;
+  min-height: 160px;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  resize: none;
+  outline: none;
+  transition: border-color 0.13s;
+  tab-size: 2;
+}
+
+.json-editor::placeholder { color: var(--text-muted); }
+
+.json-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+
+/* ============================================================
+   AUTH PANEL
+   ============================================================ */
+.auth-panel {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-type-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-family: var(--font-mono);
+}
+
+
+/* ============================================================
+   RESPONSE METRICS — status / time / size row
+   ============================================================ */
+.response-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+
+/* ============================================================
+   RESPONSE BODY — terminal style
+   ============================================================ */
+.response-body-pre {
+  flex: 1;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: #e2d9c5;              /* warm off-white for terminal feel */
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+}
+
+/* amber cursor blink before any content (CSS-only) */
+.response-body-pre::before {
+  content: '_';
+  display: inline-block;
+  color: var(--accent-bright);
+  font-weight: 700;
+  animation: cursor-blink 1.1s step-start infinite;
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  opacity: 0;             /* hidden once JS fills the content */
+}
+
+.response-body-pre:empty::before {
+  opacity: 1;             /* show cursor only when pre is empty */
+}
+
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+
+/* ============================================================
+   RESPONSE PLACEHOLDER — centered idle message
+   ============================================================ */
+.response-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.response-placeholder-icon {
+  font-size: 32px;
+  opacity: 0.2;
+  margin-bottom: 4px;
+}
+
+.response-placeholder-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.response-placeholder-hint {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+
+/* ============================================================
+   RESPONSE ERROR BANNER — full-width amber/red alert
+   ============================================================ */
+.res-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(248, 113, 113, 0.07);
+  border-top: 1px solid rgba(248, 113, 113, 0.18);
+  border-bottom: 1px solid rgba(248, 113, 113, 0.18);
+  border-left: 4px solid var(--danger-color);
+  font-size: 12px;
+  color: #fca5a5;
+  flex-shrink: 0;
+}
+
+.res-error-banner.warn {
+  background: rgba(200, 150, 12, 0.07);
+  border-top-color: rgba(200, 150, 12, 0.18);
+  border-bottom-color: rgba(200, 150, 12, 0.18);
+  border-left-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+
+.res-error-banner-icon {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.res-error-banner-msg { flex: 1; line-height: 1.4; }
+
+.res-error-banner-dismiss {
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.6;
+  transition: opacity 0.13s;
+}
+.res-error-banner-dismiss:hover { opacity: 1; }
+
+
+/* ============================================================
+   RESPONSE COPY / FORMAT TOOLBAR (tabs-bar right side)
+   ============================================================ */
+.res-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.res-format-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--r-xs);
+  padding: 3px 22px 3px 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 0l4 4 4-4z' fill='%233d3830'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  cursor: pointer;
+  transition: border-color 0.13s;
+}
+.res-format-select:focus { border-color: var(--accent); }
